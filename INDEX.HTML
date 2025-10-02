@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aplikasi Pendaftaran Ekstrakurikuler</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Custom CSS -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f2f5;
+        }
+        /* Style untuk scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+        .modal-enter {
+            animation: fadeIn 0.3s ease-out;
+        }
+        .modal-leave {
+            animation: fadeOut 0.3s ease-in;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        @keyframes fadeOut {
+            from { opacity: 1; transform: scale(1); }
+            to { opacity: 0; transform: scale(0.95); }
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <!-- Container Utama -->
+    <div class="container mx-auto p-4 md:p-8">
+        
+        <!-- Header -->
+        <header class="text-center mb-8 md:mb-12">
+            <h1 class="text-3xl md:text-5xl font-bold text-gray-800">Pendaftaran Ekstrakurikuler</h1>
+            <p class="text-md md:text-lg text-gray-500 mt-2">Pilih dan daftarkan dirimu pada kegiatan eskul favoritmu!</p>
+        </header>
+
+        <!-- Daftar Eskul -->
+        <main>
+            <h2 class="text-2xl font-semibold mb-6 text-gray-700">Daftar Eskul Tersedia</h2>
+            <div id="eskul-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+                <!-- Kartu Eskul akan digenerate oleh JavaScript -->
+            </div>
+        </main>
+
+        <!-- Daftar Peserta -->
+        <section class="mt-12 md:mt-16">
+             <h2 class="text-2xl font-semibold mb-6 text-gray-700">Siswa Terdaftar</h2>
+             <div id="participant-list-container" class="bg-white p-6 rounded-xl shadow-md space-y-4">
+                 <!-- Daftar peserta akan ditampilkan di sini -->
+                 <p class="text-gray-500 italic">Memuat data pendaftar...</p>
+             </div>
+        </section>
+
+    </div>
+
+    <!-- Modal Pendaftaran -->
+    <div id="registration-modal" class="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center p-4 z-50 hidden">
+        <div id="modal-content" class="bg-white w-full max-w-lg p-6 md:p-8 rounded-2xl shadow-2xl relative">
+            <!-- Tombol Close -->
+            <button id="close-modal" class="absolute top-4 right-4 text-gray-500 hover:text-gray-800 transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+            
+            <!-- Form -->
+            <form id="registration-form" class="space-y-6">
+                <h3 class="text-2xl font-bold text-center">Form Pendaftaran</h3>
+                <div>
+                    <label for="eskul-choice" class="block mb-2 text-sm font-medium text-gray-700">Eskul yang Dipilih</label>
+                    <input type="text" id="eskul-choice" name="eskul-choice" class="w-full p-3 bg-gray-100 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" readonly>
+                </div>
+                <div>
+                    <label for="student-name" class="block mb-2 text-sm font-medium text-gray-700">Nama Lengkap</label>
+                    <input type="text" id="student-name" name="student-name" class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Masukkan nama lengkap" required>
+                </div>
+                <div>
+                    <label for="student-nis" class="block mb-2 text-sm font-medium text-gray-700">Nomor Induk Siswa (NIS)</label>
+                    <input type="text" id="student-nis" name="student-nis" class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Contoh: 2024001" required>
+                </div>
+                <div>
+                    <label for="student-class" class="block mb-2 text-sm font-medium text-gray-700">Kelas</label>
+                    <input type="text" id="student-class" name="student-class" class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Contoh: 10 IPA 1" required>
+                </div>
+                <button type="submit" class="w-full bg-blue-600 text-white font-bold py-3 px-4 rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-300 transition-all duration-300 transform hover:scale-105">
+                    Daftar Sekarang
+                </button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Notifikasi Sukses -->
+    <div id="success-notification" class="fixed bottom-5 right-5 bg-green-500 text-white py-3 px-6 rounded-lg shadow-lg transform translate-x-full transition-transform duration-500 ease-in-out">
+        Pendaftaran berhasil!
+    </div>
+
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, onAuthStateChanged, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc, onSnapshot, query, setLogLevel } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // --- Firebase Config & Initialization ---
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        let firebaseConfig;
+        try {
+            firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : { apiKey: "test", authDomain: "test.firebaseapp.com", projectId: "test" };
+        } catch (e) {
+            console.error("Invalid Firebase config:", __firebase_config);
+            firebaseConfig = { apiKey: "test", authDomain: "test.firebaseapp.com", projectId: "test" };
+        }
+        
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        setLogLevel('debug'); // For more detailed logs in the console
+
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // --- DATA (Static) ---
+            const eskulData = [
+                { id: 'futsal', name: 'Futsal', description: 'Mengembangkan bakat dan kerjasama tim dalam olahraga futsal. Latihan rutin dan partisipasi dalam turnamen.', schedule: 'Setiap Jumat, 15:30 - 17:00', icon: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-8 w-8 text-white"><path d="M12 12a1 1 0 1 0 1 1 1 1 0 0 0-1-1zm0-8a1 1 0 1 0 1 1 1 1 0 0 0-1-1zm0 16a1 1 0 1 0 1 1 1 1 0 0 0-1-1z"/><circle cx="12" cy="12" r="10"/></svg>', color: 'bg-green-500' },
+                { id: 'basket', name: 'Basket', description: 'Fokus pada teknik dasar bermain basket, seperti dribbling, shooting, dan passing untuk meningkatkan skill individu.', schedule: 'Setiap Selasa, 15:30 - 17:00', icon: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-8 w-8 text-white"><path d="M12 12a1 1 0 1 0 1 1 1 1 0 0 0-1-1zm0-8a1 1 0 1 0 1 1 1 1 0 0 0-1-1zm0 16a1 1 0 1 0 1 1 1 1 0 0 0-1-1zm8-8a1 1 0 1 0 1 1 1 1 0 0 0-1-1zM4 12a1 1 0 1 0 1 1 1 1 0 0 0-1-1z"/><circle cx="12" cy="12" r="10"/></svg>', color: 'bg-orange-500' },
+                { id: 'paskibra', name: 'Paskibra', description: 'Membentuk kedisiplinan, jiwa kepemimpinan, dan cinta tanah air melalui latihan baris-berbaris dan upacara bendera.', schedule: 'Setiap Rabu & Sabtu, 15:00 - 17:00', icon: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-8 w-8 text-white"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>', color: 'bg-red-500' },
+                { id: 'pmr', name: 'Palang Merah Remaja (PMR)', description: 'Mempelajari dasar-dasar pertolongan pertama, kesehatan, dan kegiatan kemanusiaan untuk membantu sesama.', schedule: 'Setiap Kamis, 15:30 - 17:00', icon: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-8 w-8 text-white"><path d="M12 2v20M2 12h20"/></svg>', color: 'bg-blue-500' },
+                { id: 'kir', name: 'Karya Ilmiah Remaja (KIR)', description: 'Wadah bagi siswa yang tertarik dalam penelitian dan pengembangan ilmu pengetahuan melalui eksperimen dan penulisan.', schedule: 'Setiap Selasa, 15:00 - 16:30', icon: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-8 w-8 text-white"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><line x1="10" y1="9" x2="8" y2="9"/></svg>', color: 'bg-indigo-500' },
+                { id: 'musik', name: 'Musik', description: 'Mengeksplorasi berbagai alat musik, vokal, dan aransemen lagu. Terbuka bagi semua level keahlian.', schedule: 'Setiap Jumat, 15:00 - 17:00', icon: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-8 w-8 text-white"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>', color: 'bg-purple-500' },
+                { id: 'handball', name: 'Handball', description: 'Belajar strategi, teknik, dan kerjasama tim dalam olahraga bola tangan yang dinamis dan seru.', schedule: 'Setiap Senin, 15:30 - 17:00', icon: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-8 w-8 text-white"><path d="M18 18.5a1.5 1.5 0 0 1-3 0V14a1.5 1.5 0 0 1 3 0v4.5zM12 18.5a1.5 1.5 0 0 1-3 0V12a1.5 1.5 0 0 1 3 0v6.5zM6 18.5a1.5 1.5 0 0 1-3 0V9a1.5 1.5 0 0 1 3 0v9.5z"/><path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"/></svg>', color: 'bg-teal-500' },
+                { id: 'rohis', name: 'Rohani Islam (Rohis)', description: 'Mendalami ajaran Islam, meningkatkan keimanan dan ketakwaan, serta kegiatan sosial keagamaan.', schedule: 'Setiap Jumat, 13:00 - 14:30', icon: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-8 w-8 text-white"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>', color: 'bg-emerald-500' },
+                { id: 'bahasa_jepang', name: 'Bahasa Jepang', description: 'Mempelajari dasar-dasar bahasa dan kebudayaan Jepang, dari hiragana, katakana, hingga percakapan sederhana.', schedule: 'Setiap Rabu, 15:00 - 16:30', icon: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-8 w-8 text-white"><path d="M4 7V5h16v2M12 5v14M8 19h8"/></svg>', color: 'bg-rose-500' },
+                { id: 'paduan_suara', name: 'Paduan Suara', description: 'Mengasah kemampuan vokal, harmoni, dan tampil bersama dalam sebuah kelompok paduan suara.', schedule: 'Setiap Kamis, 15:00 - 16:30', icon: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-8 w-8 text-white"><path d="M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0z"/><path d="M12 12v7"/><path d="M8 21h8"/></svg>', color: 'bg-pink-500' },
+                { id: 'karate', name: 'Karate', description: 'Mempelajari seni bela diri Karate untuk pertahanan diri, disiplin, dan kesehatan fisik.', schedule: 'Setiap Senin & Rabu, 15:30 - 17:00', icon: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-8 w-8 text-white"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>', color: 'bg-gray-700' },
+                { id: 'pencak_silat', name: 'Pencak Silat', description: 'Mempelajari seni bela diri tradisional Indonesia yang kaya akan nilai budaya dan filosofi.', schedule: 'Setiap Selasa & Jumat, 15:30 - 17:00', icon: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-8 w-8 text-white"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>', color: 'bg-yellow-500' },
+                { id: 'badminton', name: 'Badminton', description: 'Mengasah teknik pukulan, gerak kaki, dan strategi bermain bulu tangkis.', schedule: 'Setiap Rabu, 15:30 - 17:00', icon: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-8 w-8 text-white"><path d="M12 2L9 9h6l-3-7zM9 9H2l7 7v5h6v-5l7-7h-7z"/></svg>', color: 'bg-cyan-500' },
+                { id: 'sinematografi', name: 'Sinematografi', description: 'Belajar teknik pengambilan gambar, penyutradaraan, dan editing untuk membuat film pendek.', schedule: 'Setiap Sabtu, 10:00 - 12:00', icon: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-8 w-8 text-white"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>', color: 'bg-slate-500' },
+                { id: 'english_club', name: 'English Club', description: 'Meningkatkan kemampuan berbahasa Inggris melalui diskusi, debat, dan permainan yang menyenangkan.', schedule: 'Setiap Kamis, 15:00 - 16:30', icon: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-8 w-8 text-white"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>', color: 'bg-sky-500' },
+                { id: 'voli', name: 'Voli', description: 'Mengembangkan teknik dasar seperti servis, passing, dan spike dalam permainan bola voli.', schedule: 'Setiap Kamis, 15:30 - 17:00', icon: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-8 w-8 text-white"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>', color: 'bg-amber-500' },
+                { id: 'pramuka', name: 'Pramuka', description: 'Membentuk karakter, kemandirian, dan keterampilan bertahan hidup di alam melalui kegiatan kepramukaan.', schedule: 'Setiap Sabtu, 08:00 - 10:00', icon: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-8 w-8 text-white"><circle cx="12" cy="12" r="10"></circle><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon></svg>', color: 'bg-lime-600' },
+                { id: 'seni_tari', name: 'Seni Tari', description: 'Mempelajari dan melestarikan berbagai tarian tradisional daerah sebagai warisan budaya bangsa.', schedule: 'Setiap Selasa, 15:00 - 16:30', icon: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-8 w-8 text-white"><path d="M12 20a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/><path d="M12 4v4"/><path d="m15.6 6.4-2.8 2.8"/><path d="M8.4 6.4l2.8 2.8"/></svg>', color: 'bg-fuchsia-500' }
+            ];
+
+            // --- DOM Elements ---
+            const eskulListContainer = document.getElementById('eskul-list');
+            const participantListContainer = document.getElementById('participant-list-container');
+            const modal = document.getElementById('registration-modal');
+            const modalContent = document.getElementById('modal-content');
+            const closeModalBtn = document.getElementById('close-modal');
+            const registrationForm = document.getElementById('registration-form');
+            const eskulChoiceInput = document.getElementById('eskul-choice');
+            const successNotification = document.getElementById('success-notification');
+
+            // --- FUNCTIONS ---
+
+            /**
+             * Merender kartu eskul ke halaman
+             */
+            const renderEskulCards = () => {
+                eskulListContainer.innerHTML = ''; // Kosongkan container
+                eskulData.forEach(eskul => {
+                    const card = `
+                        <div class="bg-white rounded-xl shadow-md overflow-hidden transform hover:-translate-y-2 transition-transform duration-300 ease-in-out flex flex-col">
+                            <div class="p-6 ${eskul.color} text-white flex items-center space-x-4">
+                                ${eskul.icon}
+                                <h3 class="text-xl font-bold">${eskul.name}</h3>
+                            </div>
+                            <div class="p-6 flex flex-col flex-grow">
+                                <p class="text-gray-600 mb-4 flex-grow">${eskul.description}</p>
+                                <div class="text-sm text-gray-500 mb-6">
+                                    <strong>Jadwal:</strong> ${eskul.schedule}
+                                </div>
+                                <button data-eskul-id="${eskul.id}" data-eskul-name="${eskul.name}" class="register-btn mt-auto w-full text-center ${eskul.color} bg-opacity-10 text-${eskul.color.split('-')[1]}-700 font-semibold py-2 px-4 rounded-lg hover:bg-opacity-20 transition-colors">
+                                    Daftar Sekarang
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                    eskulListContainer.innerHTML += card;
+                });
+            };
+
+            /**
+             * Menampilkan daftar peserta yang dikelompokkan berdasarkan eskul.
+             * @param {object} participants - Objek peserta yang sudah dikelompokkan.
+             */
+            const displayParticipants = (participants) => {
+                if (Object.keys(participants).length === 0) {
+                    participantListContainer.innerHTML = '<p class="text-gray-500 italic">Belum ada siswa yang mendaftar.</p>';
+                    return;
+                }
+
+                participantListContainer.innerHTML = '';
+                for (const eskulId in participants) {
+                    if (participants[eskulId].length > 0) {
+                        const eskulName = eskulData.find(e => e.id === eskulId).name;
+                        const eskulColor = eskulData.find(e => e.id === eskulId).color;
+
+                        let studentsHtml = participants[eskulId].map(student => `
+                            <li class="flex justify-between items-center py-2 px-3 hover:bg-gray-50 rounded">
+                                <div>
+                                    <span class="font-semibold">${student.name}</span>
+                                    <span class="text-sm text-gray-500 ml-2">(${student.class})</span>
+                                </div>
+                                <span class="text-sm text-gray-400">NIS: ${student.nis}</span>
+                            </li>
+                        `).join('');
+                        
+                        const eskulSection = `
+                            <div class="mb-4">
+                                <h4 class="text-lg font-semibold p-3 ${eskulColor} bg-opacity-10 text-${eskulColor.split('-')[1]}-800 rounded-t-lg">${eskulName} (${participants[eskulId].length} siswa)</h4>
+                                <ul class="divide-y divide-gray-200 border rounded-b-lg">
+                                    ${studentsHtml}
+                                </ul>
+                            </div>
+                        `;
+                        participantListContainer.innerHTML += eskulSection;
+                    }
+                }
+            };
+            
+            /**
+             * Menampilkan modal pendaftaran
+             */
+            const openModal = (eskulId, eskulName) => {
+                eskulChoiceInput.value = eskulName;
+                eskulChoiceInput.dataset.eskulId = eskulId;
+                modal.classList.remove('hidden');
+                modalContent.classList.remove('modal-leave');
+                modalContent.classList.add('modal-enter');
+            };
+
+            /**
+             * Menutup modal pendaftaran
+             */
+            const closeModal = () => {
+                modalContent.classList.remove('modal-enter');
+                modalContent.classList.add('modal-leave');
+                setTimeout(() => {
+                    modal.classList.add('hidden');
+                    registrationForm.reset();
+                }, 300);
+            };
+            
+            /**
+             * Menampilkan notifikasi sukses
+             */
+            const showSuccessNotification = () => {
+                successNotification.classList.remove('translate-x-full');
+                setTimeout(() => {
+                    successNotification.classList.add('translate-x-full');
+                }, 3000); // Notifikasi hilang setelah 3 detik
+            };
+
+            // --- EVENT LISTENERS ---
+
+            // Event listener untuk tombol daftar di setiap kartu
+            eskulListContainer.addEventListener('click', (e) => {
+                if (e.target.classList.contains('register-btn') || e.target.closest('.register-btn')) {
+                    const button = e.target.closest('.register-btn');
+                    const eskulId = button.dataset.eskulId;
+                    const eskulName = button.dataset.eskulName;
+                    openModal(eskulId, eskulName);
+                }
+            });
+
+            // Event listener untuk menutup modal
+            closeModalBtn.addEventListener('click', closeModal);
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    closeModal();
+                }
+            });
+
+            // Event listener untuk form pendaftaran (Submit to Firestore)
+            registrationForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const studentName = document.getElementById('student-name').value.trim();
+                const studentNis = document.getElementById('student-nis').value.trim();
+                const studentClass = document.getElementById('student-class').value.trim();
+                const eskulId = eskulChoiceInput.dataset.eskulId;
+
+                const newParticipant = {
+                    name: studentName,
+                    nis: studentNis,
+                    class: studentClass,
+                    eskulId: eskulId
+                };
+                
+                try {
+                    const participantsCol = collection(db, `/artifacts/${appId}/public/data/participants`);
+                    await addDoc(participantsCol, newParticipant);
+                    
+                    // onSnapshot will update the UI automatically. Just close the modal and notify.
+                    closeModal();
+                    showSuccessNotification();
+                } catch (error) {
+                    console.error("Error adding document: ", error);
+                    alert("Gagal mendaftar. Silakan coba lagi."); // Fallback for error notification
+                }
+            });
+
+            /**
+             * Mengatur listener real-time pada koleksi participants di Firestore.
+             */
+            function setupParticipantListener() {
+                const participantsCol = collection(db, `/artifacts/${appId}/public/data/participants`);
+                const q = query(participantsCol);
+
+                onSnapshot(q, (querySnapshot) => {
+                    const participants = {}; // Re-group participants on every data change
+                    
+                    querySnapshot.forEach((doc) => {
+                        const data = doc.data();
+                        const { eskulId, name, nis, 'class': studentClass } = data;
+
+                        if (!participants[eskulId]) {
+                            participants[eskulId] = [];
+                        }
+                        
+                        participants[eskulId].push({ name, nis, class: studentClass });
+                    });
+
+                    // Render the updated list
+                    displayParticipants(participants);
+                }, (error) => {
+                    console.error("Error getting participants snapshot:", error);
+                    participantListContainer.innerHTML = '<p class="text-red-500 italic">Gagal memuat data pendaftar. Coba muat ulang halaman.</p>';
+                });
+            }
+
+            // --- INITIALIZATION ---
+            renderEskulCards(); // Render the static eskul cards once
+
+            // Authenticate user and set up Firestore listener
+            onAuthStateChanged(auth, async (user) => {
+                if (user) {
+                    console.log("User authenticated:", user.uid);
+                    setupParticipantListener();
+                } else {
+                    try {
+                        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                            await signInWithCustomToken(auth, __initial_auth_token);
+                        } else {
+                            await signInAnonymously(auth);
+                        }
+                    } catch (error) {
+                        console.error("Authentication failed:", error);
+                        participantListContainer.innerHTML = '<p class="text-red-500 italic">Gagal mengautentikasi. Data tidak dapat dimuat.</p>';
+                    }
+                }
+            });
+        });
+    </script>
+
+</body>
+</html>
+
